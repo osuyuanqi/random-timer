@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, onSnapshot, enableIndexedDbPersistence, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, collection, query, orderBy, onSnapshot, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ARCHITECTURE: Key injection placeholder for GitHub Actions (Base64 encoded to bypass secret scanners)
 const GEMINI_API_KEY_B64 = "QUl6YVN5Q0N5eExYZjRHQ2dzcEdCQ1llX1FVUU44dms4cFB5bXYw";
@@ -16,8 +16,11 @@ const FIREBASE_CONFIG = {
 
 // 1. Database Setup
 const app = initializeApp(FIREBASE_CONFIG);
-const db = getFirestore(app);
-enableIndexedDbPersistence(db).catch(() => console.warn("Offline sync active."));
+const db = initializeFirestore(app, {
+    localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager()
+    })
+});
 
 // 2. Logic Helpers
 const calcMax = () => 90 + Math.max(0, ((new Date().getFullYear() - 2026) * 12 + (new Date().getMonth() + 1 - 5))) * 30;
