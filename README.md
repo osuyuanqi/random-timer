@@ -70,4 +70,4 @@ Even as a completed MVP, there are clear paths for architectural scaling:
 ---
 
 ## 📄 License
-This project is open-source under the [MIT License](LICENSE).
+This project is open-source under the [MIT License](https://opensource.org/licenses/MIT).
