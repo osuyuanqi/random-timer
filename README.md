@@ -1,7 +1,5 @@
 # Gemini Blind Timer 🧠⏳
 
-[**🔗 Visit the Live Site**](https://osuyuanqi.github.io/random-timer/)
-
 ![License](https://img.shields.io/badge/license-MIT-blue)
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![Python](https://img.shields.io/badge/python-3.11-blue)
