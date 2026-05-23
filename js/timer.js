@@ -59,9 +59,23 @@ let isRinging = false;
 let beepInterval = null;
 let audioCtx = null;
 
+const initAudioContext = () => {
+    try {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+    } catch (e) {
+        console.error("Failed to initialize or resume AudioContext", e);
+    }
+};
+
 const playBeep = () => {
     try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        initAudioContext();
+        if (!audioCtx) return;
         const osc = audioCtx.createOscillator();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(880, audioCtx.currentTime);
@@ -104,6 +118,7 @@ const tick = () => {
 };
 
 window.handleStart = async () => {
+    initAudioContext();
     if (isRinging) {
         stopBeepLoop();
         isRinging = false;
@@ -150,6 +165,7 @@ document.getElementById('startBtn').onclick = window.handleStart;
 document.getElementById('resetBtn').onclick = () => location.reload();
 document.getElementById('testBtn').onclick = () => {
     if (running || isRinging) return;
+    initAudioContext();
     isTestMode = true;
     totalSec = 10; remaining = 10; running = true;
     document.getElementById('startBtn').innerText = '⏸ PAUSE';
@@ -196,3 +212,14 @@ const renderTable = (snap, elementId, unit) => {
 
 onSnapshot(query(collection(db, "sessions"), orderBy("date", "desc")), (snap) => renderTable(snap, 'historyBody', 'm'));
 onSnapshot(query(collection(db, "test_sessions"), orderBy("date", "desc")), (snap) => renderTable(snap, 'testHistoryBody', 's'));
+
+// Attempt to initialize on any initial page interaction to guarantee unlocking for Safari/iOS
+const unlockAudioOnGesture = () => {
+    initAudioContext();
+    if (audioCtx && audioCtx.state === 'running') {
+        window.removeEventListener('click', unlockAudioOnGesture);
+        window.removeEventListener('touchstart', unlockAudioOnGesture);
+    }
+};
+window.addEventListener('click', unlockAudioOnGesture);
+window.addEventListener('touchstart', unlockAudioOnGesture);
